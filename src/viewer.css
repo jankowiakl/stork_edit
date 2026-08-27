@@ -219,7 +219,7 @@
 
     /* Scroll only the body, keep header visible */
     #settingsCard .settingsBody{
-      max-height: 300px; /* Arbitrary max to prevent overgrowth; adjust as needed */
+      max-height: min(52vh, 440px);
       overflow: auto;
       padding-right: 6px;
     }

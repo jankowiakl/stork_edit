@@ -1,12 +1,13 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AdminPanel } from "@/components/admin-panel";
+import { AppMenu } from "@/components/app-menu";
 import { DataTable } from "@/components/data-table";
 import { EditorForm } from "@/components/editor-form";
 import { ExportPanel } from "@/components/export-panel";
 import { FlightMaps, type MapApi } from "@/components/flight-maps";
 import { ProgressBoard } from "@/components/progress-board";
-import { UserButton } from "@/lib/auth/gates";
+import { ViewerSettings, type LineStyle } from "@/components/viewer-settings";
 import { useCurrentUserState } from "@/lib/auth/use-current-user";
 import { applyConditional, type AnnotationDraft } from "@/lib/annotation-schema";
 import { fmtTime, lerp, lerpLon } from "@/lib/format";
@@ -63,7 +64,16 @@ function Home() {
   const [loopAll, setLoopAll] = useState(true);
   const [showGps, setShowGps] = useState(true);
   const [showPhotoGps, setShowPhotoGps] = useState(true);
+  const [showStopovers, setShowStopovers] = useState(true);
+  const [lineStyle, setLineStyle] = useState<LineStyle>({
+    photoOpacity: 100,
+    photoWidth: 100,
+    gpsOpacity: 100,
+    gpsWidth: 100,
+    autoDensity: true,
+  });
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
   const [mobilePanel, setMobilePanel] = useState(false);
   const [enlarge, setEnlarge] = useState(false);
   const [editing, setEditing] = useState(false);
@@ -81,6 +91,13 @@ function Home() {
   const [navVisible, setNavVisible] = useState(false);
   const [coordsText, setCoordsText] = useState("Lat/Lon: —");
   const [timeText, setTimeText] = useState("Time: —");
+  const [sliderValue, setSliderValue] = useState(0);
+  const [musicMode, setMusicMode] = useState("off");
+  const [musicVol, setMusicVol] = useState(0.35);
+  const [musicPlaying, setMusicPlaying] = useState(false);
+  const [musicNote, setMusicNote] = useState("");
+  const [musicEnabled, setMusicEnabled] = useState(false);
+  const musicFileUrl = useRef<string | null>(null);
 
   const followEl = useRef<HTMLDivElement>(null);
   const overviewEl = useRef<HTMLDivElement>(null);
@@ -108,6 +125,8 @@ function Home() {
   const lastTsRef = useRef<number | null>(null);
   const followFixedRef = useRef<[number, number][]>([]);
   const hideNavTimer = useRef<number | null>(null);
+  const audioRef = useRef<HTMLAudioElement>(null);
+  const sliderValueRef = useRef(0);
   const loadBirdRef = useRef<(id: string, opts?: { autoplay?: boolean; photoId?: number; openEditor?: boolean }) => Promise<void>>(
     async () => undefined,
   );
@@ -125,6 +144,14 @@ function Home() {
   loopAllRef.current = loopAll;
   birdIdRef.current = birdId;
   individualsRef.current = individuals;
+  sliderValueRef.current = sliderValue;
+
+  const sliderMax = useMemo(() => {
+    if (track.length < 2) return 1;
+    const hold = Math.max(0, holdSeconds);
+    const leg = Math.max(0.3, legSeconds);
+    return (track.length - 1) * leg + track.length * hold;
+  }, [track.length, holdSeconds, legSeconds]);
 
   const dirty = JSON.stringify(values) !== savedSnap;
   const current = track[photoIndex];
@@ -242,8 +269,99 @@ function Home() {
   }, [basemap]);
 
   useEffect(() => {
+    mapApi.current?.setLineStyle(lineStyle);
+  }, [lineStyle]);
+
+  useEffect(() => {
+    document.body.classList.toggle("mobileLock", view === "preview" && !editing);
+    document.body.classList.toggle("mobilePanelOpen", mobilePanel);
+    return () => {
+      document.body.classList.remove("mobileLock", "mobilePanelOpen");
+    };
+  }, [view, editing, mobilePanel]);
+
+  useEffect(() => {
+    const audio = audioRef.current;
+    if (!audio) return;
+    audio.volume = Math.max(0, Math.min(1, musicVol));
+    audio.loop = true;
+    const SAMPLES: Record<string, { primary: string; fallback: string; note: string }> = {
+      sample2: {
+        primary: "https://upload.wikimedia.org/wikipedia/commons/transcoded/e/e8/Kevin_MacLeod_-_02_-_Meditation_Impromptu_02.ogg/Kevin_MacLeod_-_02_-_Meditation_Impromptu_02.ogg.mp3",
+        fallback: "https://upload.wikimedia.org/wikipedia/commons/e/e8/Kevin_MacLeod_-_02_-_Meditation_Impromptu_02.ogg",
+        note: "Sample: “Meditation Impromptu 02” — Kevin MacLeod. Licensed CC BY 3.0.",
+      },
+      sample1: {
+        primary: "https://upload.wikimedia.org/wikipedia/commons/transcoded/6/67/Kevin_MacLeod_-_01_-_Meditation_Impromptu_01.ogg/Kevin_MacLeod_-_01_-_Meditation_Impromptu_01.ogg.mp3",
+        fallback: "https://upload.wikimedia.org/wikipedia/commons/6/67/Kevin_MacLeod_-_01_-_Meditation_Impromptu_01.ogg",
+        note: "Sample: “Meditation Impromptu 01” — Kevin MacLeod. Licensed CC BY 3.0.",
+      },
+      sample3: {
+        primary: "https://upload.wikimedia.org/wikipedia/commons/transcoded/1/17/Kevin_MacLeod_-_03_-_Meditation_Impromptu_03.ogg/Kevin_MacLeod_-_03_-_Meditation_Impromptu_03.ogg.mp3",
+        fallback: "https://upload.wikimedia.org/wikipedia/commons/1/17/Kevin_MacLeod_-_03_-_Meditation_Impromptu_03.ogg",
+        note: "Sample: “Meditation Impromptu 03” — Kevin MacLeod. Licensed CC BY 3.0.",
+      },
+    };
+    const STREAMS: Record<string, { primary: string; fallback: string; note: string }> = {
+      somafm_drone: {
+        primary: "https://ice3.somafm.com/dronezone-128-mp3",
+        fallback: "https://ice5.somafm.com/dronezone-128-mp3",
+        note: "Stream: SomaFM — Drone Zone (live ambient).",
+      },
+      somafm_spacestation: {
+        primary: "https://ice3.somafm.com/spacestation-128-mp3",
+        fallback: "https://ice5.somafm.com/spacestation-128-mp3",
+        note: "Stream: SomaFM — Space Station Soma (live ambient).",
+      },
+      somafm_synphaera: {
+        primary: "https://ice3.somafm.com/synphaera-128-mp3",
+        fallback: "https://ice5.somafm.com/synphaera-128-mp3",
+        note: "Stream: SomaFM — Synphaera (live ambient/space).",
+      },
+    };
+    const pool = ["somafm_drone", "somafm_spacestation", "somafm_synphaera"];
+    audio.pause();
+    let mode = musicMode;
+    if (mode === "random_somafm") mode = pool[Math.floor(Math.random() * pool.length)];
+    if (mode === "off") {
+      audio.removeAttribute("src");
+      setMusicEnabled(false);
+      setMusicPlaying(false);
+      setMusicNote("");
+      return;
+    }
+    if (mode === "upload") {
+      if (!musicFileUrl.current) {
+        setMusicEnabled(false);
+        setMusicNote("Upload an audio file to enable music.");
+        return;
+      }
+      audio.src = musicFileUrl.current;
+      setMusicEnabled(true);
+      setMusicNote("Local file");
+      return;
+    }
+    const pack = SAMPLES[mode] ?? STREAMS[mode];
+    if (!pack) {
+      setMusicEnabled(false);
+      setMusicNote("");
+      return;
+    }
+    audio.src = pack.primary;
+    audio.onerror = () => {
+      if (pack.fallback && audio.src !== pack.fallback) audio.src = pack.fallback;
+    };
+    setMusicEnabled(true);
+    setMusicNote(pack.note);
+  }, [musicMode]);
+
+  useEffect(() => {
+    if (audioRef.current) audioRef.current.volume = Math.max(0, Math.min(1, musicVol));
+  }, [musicVol]);
+
+  useEffect(() => {
     if (view === "preview") setTimeout(() => mapApi.current?.invalidate(), 80);
-  }, [view, editing, split, editorTab]);
+  }, [view, editing, split, editorTab, settingsOpen]);
 
   useEffect(() => {
     if (!playing) return;
@@ -303,6 +421,11 @@ function Home() {
       }
       segTRef.current = t;
       applyFrame(i, t, photos, gpsRef.current);
+      const prog = i * (hold + leg) + (t < 0 ? hold * (t + 1) : hold + t * leg);
+      if (Math.abs(prog - sliderValueRef.current) > 0.04) {
+        sliderValueRef.current = prog;
+        setSliderValue(prog);
+      }
       raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);
@@ -445,6 +568,50 @@ function Home() {
     hideNavTimer.current = window.setTimeout(() => setNavVisible(false), 3000);
   };
 
+  const goView = (id: AppView) => {
+    if (id !== "preview" && !user) {
+      window.location.href = "/login";
+      return;
+    }
+    if (editing && id !== "preview" && !confirmLeave()) return;
+    if (id !== "preview") setEditing(false);
+    setView(id);
+  };
+
+  const seekFromSlider = (raw: number) => {
+    const photos = trackRef.current;
+    if (photos.length < 2) return;
+    const hold = Math.max(0, holdRef.current);
+    const leg = Math.max(0.3, legRef.current);
+    let p = Math.max(0, raw);
+    let i = 0;
+    const last = photos.length - 1;
+    while (i < last) {
+      if (p <= hold) {
+        segIndexRef.current = i;
+        segTRef.current = hold <= 0.0001 ? 0 : p / hold - 1;
+        followFixedRef.current = photos.slice(0, i + 1).map((pt) => [pt.latitude, pt.longitude] as [number, number]);
+        setPhotoIndex(i);
+        showPhotoPair(i, photos);
+        applyFrame(i, 0, photos, gpsRef.current);
+        return;
+      }
+      p -= hold;
+      if (p <= leg) {
+        segIndexRef.current = i;
+        segTRef.current = p / leg;
+        followFixedRef.current = photos.slice(0, i + 1).map((pt) => [pt.latitude, pt.longitude] as [number, number]);
+        setPhotoIndex(i);
+        showPhotoPair(i, photos);
+        applyFrame(i, p / leg, photos, gpsRef.current);
+        return;
+      }
+      p -= leg;
+      i += 1;
+    }
+    jumpTo(last, photos, gpsRef.current);
+  };
+
   const wrapStyle =
     editing
       ? { gridTemplateColumns: "minmax(0,1fr) minmax(320px,1fr) minmax(0,1fr)" }
@@ -456,54 +623,92 @@ function Home() {
     return `${b.id}${b.ring ? " · " + b.ring : ""}`;
   }, [individuals, birdId]);
 
+  const settingsForm = (
+    <ViewerSettings
+      individuals={individuals}
+      birdId={birdId}
+      onBird={(id) => {
+        if (editing && !confirmLeave()) return;
+        void loadBird(id, { autoplay: true });
+      }}
+      speed={speed}
+      setSpeed={setSpeed}
+      legSeconds={legSeconds}
+      setLegSeconds={setLegSeconds}
+      holdSeconds={holdSeconds}
+      setHoldSeconds={setHoldSeconds}
+      followZoom={followZoom}
+      setFollowZoom={setFollowZoom}
+      followMode={followMode}
+      setFollowMode={setFollowMode}
+      basemap={basemap}
+      setBasemap={setBasemap}
+      split={split}
+      setSplit={setSplit}
+      splitLocked={editing}
+      loopCurrent={loopCurrent}
+      setLoopCurrent={setLoopCurrent}
+      loopAll={loopAll}
+      setLoopAll={setLoopAll}
+      showGps={showGps}
+      setShowGps={(v) => {
+        setShowGps(v);
+        mapApi.current?.setTrack(trackRef.current, v ? gpsRef.current : []);
+      }}
+      showPhotoGps={showPhotoGps}
+      setShowPhotoGps={setShowPhotoGps}
+      showStopovers={showStopovers}
+      setShowStopovers={setShowStopovers}
+      lineStyle={lineStyle}
+      setLineStyle={setLineStyle}
+      musicMode={musicMode}
+      setMusicMode={setMusicMode}
+      musicVol={musicVol}
+      setMusicVol={setMusicVol}
+      musicPlaying={musicPlaying}
+      musicEnabled={musicEnabled}
+      musicNote={musicNote}
+      onMusicFile={(file) => {
+        if (musicFileUrl.current) URL.revokeObjectURL(musicFileUrl.current);
+        musicFileUrl.current = file ? URL.createObjectURL(file) : null;
+        setMusicMode("upload");
+      }}
+      onToggleMusic={() => {
+        const audio = audioRef.current;
+        if (!audio) return;
+        if (audio.paused) {
+          void audio.play().then(() => setMusicPlaying(true)).catch(() => setMusicPlaying(false));
+        } else {
+          audio.pause();
+          setMusicPlaying(false);
+        }
+      }}
+      playing={playing}
+      canPlay={track.length > 0}
+      onPlay={() => setPlaying(true)}
+      onPause={() => setPlaying(false)}
+      onReset={() => {
+        setPlaying(false);
+        jumpTo(0);
+        setSliderValue(0);
+      }}
+      status={catalogStatus}
+    />
+  );
+
   return (
-    <div className={`appShell ${editing ? "isEditing" : ""}`}>
-      <header className="appHeader">
-        <div>
-          <h1>Stork Edit</h1>
-          <p className="hint">Zdjęcia z kamer GPS bocianów białych</p>
-        </div>
-        <nav className="viewTabs" aria-label="Widoki">
-          {(
-            [
-              ["preview", "Podgląd"],
-              ["table", "Tabela"],
-              ["progress", "Postęp"],
-              ["export", "Eksport"],
-              ...(profile?.role === "admin" ? ([["admin", "Użytkownicy"]] as const) : []),
-            ] as const
-          ).map(([id, label]) => (
-            <button
-              key={id}
-              type="button"
-              className={view === id ? "active" : ""}
-              onClick={() => {
-                if (id !== "preview" && !user) {
-                  window.location.href = "/login";
-                  return;
-                }
-                if (editing && id !== "preview" && !confirmLeave()) return;
-                if (id !== "preview") setEditing(false);
-                setView(id as AppView);
-              }}
-            >
-              {label}
-            </button>
-          ))}
-        </nav>
-        <div className="headerRight">
-          {profile ? <span className="roleChip">{profile.role}</span> : null}
-          {user ? (
-            <UserButton />
-          ) : isPending ? (
-            <span className="muted">…</span>
-          ) : (
-            <Link to="/login" className="loginLink">
-              Zaloguj
-            </Link>
-          )}
-        </div>
-      </header>
+    <div className={`appShell ${editing ? "isEditing" : ""} ${view === "preview" ? "previewView" : "pageView"}`}>
+      <AppMenu
+        open={menuOpen}
+        onOpen={() => setMenuOpen(true)}
+        onClose={() => setMenuOpen(false)}
+        view={view}
+        onView={goView}
+        userLabel={user?.displayName ?? user?.primaryEmail ?? undefined}
+        profile={profile}
+        signedIn={!!user}
+        pending={isPending}
+      />
 
       {view === "table" ? (
         <DataTable key={`${tableBird}-${tableStatus}`} birdId={tableBird} initialStatus={tableStatus} onOpen={onOpenRow} />
@@ -568,120 +773,7 @@ function Home() {
                 {settingsOpen ? "Hide" : "Show"}
               </button>
             </div>
-            <div className="settingsBody">
-              <div className="row">
-                <div>
-                  <label>Individual (bird id)</label>
-                  <select
-                    value={birdId}
-                    onChange={(e) => {
-                      if (editing && !confirmLeave()) return;
-                      void loadBird(e.target.value, { autoplay: true });
-                    }}
-                  >
-                    {individuals.map((b) => (
-                      <option key={b.id} value={b.id}>
-                        {b.id} {b.ring ? `(${b.ring})` : ""} · {b.photoCount}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-                <div>
-                  <label>Animation speed</label>
-                  <input type="range" min={0.25} max={6} step={0.25} value={speed} onChange={(e) => setSpeed(Number(e.target.value))} />
-                </div>
-              </div>
-              <div className="row">
-                <div>
-                  <label>Leg duration (seconds)</label>
-                  <input type="number" min={0.3} max={30} step={0.1} value={legSeconds} onChange={(e) => setLegSeconds(Number(e.target.value))} />
-                </div>
-                <div>
-                  <label>Hold on each photo (seconds)</label>
-                  <input type="number" min={0} max={10} step={0.1} value={holdSeconds} onChange={(e) => setHoldSeconds(Number(e.target.value))} />
-                </div>
-              </div>
-              <div className="row">
-                <div>
-                  <label>Follow map zoom</label>
-                  <input type="number" min={2} max={18} value={followZoom} onChange={(e) => setFollowZoom(Number(e.target.value))} />
-                </div>
-                <div>
-                  <label>Follow update</label>
-                  <select value={followMode} onChange={(e) => setFollowMode(e.target.value)}>
-                    <option value="edge">only when near edge</option>
-                    <option value="always">always center</option>
-                  </select>
-                </div>
-              </div>
-              <div className="row">
-                <div>
-                  <label>Basemap</label>
-                  <select value={basemap} onChange={(e) => setBasemap(e.target.value)}>
-                    <option value="osmStd">OSM Standard</option>
-                    <option value="osmDE">OSM DE</option>
-                    <option value="cartoPos">CARTO Positron</option>
-                    <option value="cartoVoy">CARTO Voyager</option>
-                    <option value="opentopo">OpenTopoMap</option>
-                    <option value="esriImageryLabels">Esri Imagery + Labels</option>
-                    <option value="esriImagery">Esri World Imagery</option>
-                  </select>
-                </div>
-                <div>
-                  <label>Photo area size</label>
-                  <select value={String(split)} onChange={(e) => setSplit(Number(e.target.value))} disabled={editing}>
-                    <option value="40">Larger GPS map (40% photo)</option>
-                    <option value="50">Equal halves (50% photo)</option>
-                    <option value="60">Larger photo (60% photo)</option>
-                    <option value="70">Maximum photo (70% photo)</option>
-                  </select>
-                </div>
-              </div>
-              <div className="checkRow">
-                <label>
-                  <input type="checkbox" checked={loopCurrent} onChange={(e) => setLoopCurrent(e.target.checked)} /> Loop this bird
-                </label>
-                <label>
-                  <input type="checkbox" checked={loopAll} onChange={(e) => setLoopAll(e.target.checked)} /> Loop all birds
-                </label>
-              </div>
-              <div className="checkRow">
-                <label>
-                  <input
-                    type="checkbox"
-                    checked={showGps}
-                    onChange={(e) => {
-                      setShowGps(e.target.checked);
-                      mapApi.current?.setTrack(trackRef.current, e.target.checked ? gpsRef.current : []);
-                    }}
-                  />{" "}
-                  Full GPS track
-                </label>
-                <label>
-                  <input type="checkbox" checked={showPhotoGps} onChange={(e) => setShowPhotoGps(e.target.checked)} /> GPS between photos
-                </label>
-              </div>
-              <div className="btnrow">
-                <button type="button" className="secondary" disabled={!track.length || playing} onClick={() => setPlaying(true)}>
-                  Play
-                </button>
-                <button type="button" className="secondary" disabled={!playing} onClick={() => setPlaying(false)}>
-                  Pause
-                </button>
-                <button
-                  type="button"
-                  className="danger"
-                  disabled={!track.length}
-                  onClick={() => {
-                    setPlaying(false);
-                    jumpTo(0);
-                  }}
-                >
-                  Reset
-                </button>
-              </div>
-              <div className="status">{catalogStatus}</div>
-            </div>
+            {!mobilePanel ? settingsForm : null}
           </div>
 
           <div className="card photoCard">
@@ -708,7 +800,15 @@ function Home() {
                     </option>
                   ))}
                 </select>
-                <button className="settingsGear" type="button" title="Open settings" onClick={() => setSettingsOpen(true)}>
+                <button
+                  className="settingsGear"
+                  type="button"
+                  title="Open settings"
+                  onClick={() => {
+                    setSettingsOpen(true);
+                    if (window.matchMedia("(max-width: 980px)").matches) setMobilePanel(true);
+                  }}
+                >
                   ⚙
                 </button>
                 <button
@@ -753,6 +853,35 @@ function Home() {
               >
                 +1
               </button>
+              {track.length >= 2 ? (
+                <div id="sliderOverlay">
+                  <div className="sliderRow">
+                    <button
+                      id="sliderPlayPause"
+                      className="secondary tiny"
+                      type="button"
+                      onClick={() => setPlaying((v) => !v)}
+                    >
+                      {playing ? "Pause" : "Play"}
+                    </button>
+                    <input
+                      id="timeSlider"
+                      type="range"
+                      min={0}
+                      max={sliderMax}
+                      step={0.01}
+                      value={Math.min(sliderValue, sliderMax)}
+                      onChange={(e) => {
+                        const v = Number(e.target.value);
+                        setSliderValue(v);
+                        sliderValueRef.current = v;
+                        setPlaying(false);
+                        seekFromSlider(v);
+                      }}
+                    />
+                  </div>
+                </div>
+              ) : null}
               <img ref={imgARef} alt="photo A" decoding="async" />
               <img ref={imgBRef} alt="photo B" decoding="async" />
               {current?.isInteresting ? <div className="interestingMark">★ ciekawe</div> : null}
@@ -799,10 +928,11 @@ function Home() {
                 </div>
                 <div>{timeText}</div>
                 <div>{coordsText}</div>
+                <div>
+                  Photos used: {track.length ? `${photoIndex + 1} / ${track.length}` : "—"}
+                </div>
               </div>
-              <button type="button" onClick={() => setSettingsOpen(true)}>
-                Open settings
-              </button>
+              {settingsForm}
             </div>
           </div>
         </div>
@@ -836,8 +966,10 @@ function Home() {
         onReady={(api) => {
           if (trackRef.current.length) api.setTrack(trackRef.current, showGpsRef.current ? gpsRef.current : []);
           api.setBasemap(basemap);
+          api.setLineStyle(lineStyle);
         }}
       />
+      <audio ref={audioRef} preload="auto" />
     </div>
   );
 }

@@ -2,6 +2,8 @@
 
 Portal do podglądu, edycji i eksportu adnotacji zdjęć z loggerów GPS bocianów białych.
 
+**Frontend (GitHub Pages):** [https://jankowiakl.github.io/stork_edit/](https://jankowiakl.github.io/stork_edit/)
+
 - podgląd lotu (zdjęcie + mapa + GPS)
 - edycja adnotacji ze schematem pól i historią zmian
 - tabela, tablica postępu, eksport
@@ -14,6 +16,8 @@ Zdjęcia JPG są w osobnym repozytorium [stork-log-photos](https://github.com/ja
 ## Stack
 
 React 19, TanStack Start, Tailwind, Leaflet, PostgreSQL (lokalnie PGLite).
+
+Statyczny viewer na GitHub Pages leży w `docs/index.html` (ten sam układ co `index-adaptive`).
 
 ## Dane
 

@@ -343,3 +343,94 @@ tbody tr:hover { background: rgba(119, 209, 255, 0.08); }
   .wrap.editing .photoCard { height: 38dvh; }
   .appHeader { flex-wrap: wrap; }
 }
+
+.appHeader {
+  display: none;
+}
+
+.appMenuBtn {
+  position: fixed;
+  top: calc(10px + env(safe-area-inset-top));
+  left: calc(10px + env(safe-area-inset-left));
+  z-index: 9400;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.2px;
+  color: var(--color-fg);
+  background: rgba(7, 11, 20, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
+  backdrop-filter: blur(8px);
+}
+.appMenuBtn:hover {
+  background: rgba(119, 209, 255, 0.22);
+}
+
+.appMenuModal {
+  position: fixed;
+  inset: 0;
+  z-index: 9500;
+  display: grid;
+  place-items: start start;
+  padding: calc(10px + env(safe-area-inset-top)) 12px 16px calc(10px + env(safe-area-inset-left));
+  background: rgba(7, 11, 20, 0.42);
+}
+.appMenuPanel {
+  width: min(280px, calc(100vw - 24px));
+  max-height: min(82dvh, 640px);
+  overflow: auto;
+  display: grid;
+  gap: 8px;
+  padding: 12px;
+  border-radius: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: #111a2a;
+  color: var(--color-fg);
+  box-shadow: 0 24px 50px rgba(0, 0, 0, 0.45);
+}
+.appMenuActions {
+  display: flex;
+  justify-content: flex-end;
+}
+.appMenuPanel > button,
+.appMenuPanel > a.buttonLike {
+  width: 100%;
+  text-align: left;
+  text-decoration: none;
+  color: var(--color-fg);
+  display: block;
+  box-sizing: border-box;
+}
+.appMenuPanel > button.menuActive {
+  background: linear-gradient(180deg, rgba(119, 209, 255, 0.32), rgba(119, 209, 255, 0.12));
+}
+
+.appShell.previewView .wrap {
+  height: 100dvh;
+  min-height: 0;
+}
+.appShell.pageView {
+  overflow: auto;
+}
+.appShell.pageView .tableView,
+.appShell.pageView .progressView,
+.appShell.pageView .adminView,
+.appShell.pageView .exportView {
+  min-height: 100dvh;
+  padding: 56px 14px 18px;
+}
+
+#sliderOverlay {
+  display: block;
+  opacity: 0.9;
+  pointer-events: auto;
+}
+.photoBirdPicker {
+  opacity: 0.78 !important;
+  pointer-events: auto !important;
+}
