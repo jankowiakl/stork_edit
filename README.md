@@ -1,50 +1,47 @@
 # Stork Edit
 
-Portal do podglądu, edycji i eksportu adnotacji zdjęć z loggerów GPS bocianów białych.
+Portal opisów zdjęć z kamer GPS bocianów białych — ten sam, co w podglądzie: mapa, animacja, edycja, tabela, postęp, eksport, użytkownicy.
 
-**Frontend (GitHub Pages):** [https://jankowiakl.github.io/stork_edit/](https://jankowiakl.github.io/stork_edit/)
+**Strona:** [https://jankowiakl.github.io/stork_edit/](https://jankowiakl.github.io/stork_edit/)
 
-- podgląd lotu (zdjęcie + mapa + GPS)
-- edycja adnotacji ze schematem pól i historią zmian
-- tabela, tablica postępu, eksport
-- role: admin / coordinator / annotator / viewer
+## Co jest na GitHubie (frontend)
 
-Repozytorium: [jankowiakl/stork_edit](https://github.com/jankowiakl/stork_edit)
+GitHub Pages serwuje gotowy portal:
 
-Zdjęcia JPG są w osobnym repozytorium [stork-log-photos](https://github.com/jankowiakl/stork-log-photos) — tu zostają tylko metadane (`filename`, URL, rozmiar).
+- `index.html` + `assets/` — aplikacja (podgląd, ⚙, menu, tabela, postęp, eksport)
+- `data/*.json` — katalog 3175 zdjęć i GPS (publiczny odczyt)
+- `config.js` — tu wpisujesz adres API na NAS
 
-## Stack
+Zdjęcia JPG są w [stork-log-photos](https://github.com/jankowiakl/stork-log-photos).
 
-React 19, TanStack Start, Tailwind, Leaflet, PostgreSQL (lokalnie PGLite).
+## Baza i API na NAS
 
-Statyczny viewer na GitHub Pages leży w `docs/index.html` (ten sam układ co `index-adaptive`).
+Jak Sieweczka: frontend na GitHubie, SQL na serwerze.
 
-## Dane
+```yaml
+# compose.yaml
+# port 18444 — osobny od Sieweczki
+```
 
-| Źródło | Gdzie |
-| --- | --- |
-| Osobniki, zdjęcia, GPS (seed) | `src/data/*.json` i `data/seed-*.json` |
-| Arkusz źródłowy | `attachments/storks_photos_dane.xlsx` |
-| Migracja SQL | `migrations/0002_stork.sql` |
-| Plan serwera QNAP | [`deploy/README.md`](deploy/README.md) |
+1. Skopiuj JPG z `stork-log-photos` do katalogu zdjęć na NAS.
+2. W `compose.yaml` ustaw hasło Postgres i `JWT_SECRET`.
+3. Uruchom stack `db` + `api`.
+4. W `config.js` ustaw:
 
-Importer: `scripts/convert-excel.py`.
-
-## Uruchomienie
-
-```bash
-npm install
-npm run dev
+```js
+window.STORK_CONFIG = {
+  apiBase: "https://TWOJ-NAS:18444"
+};
 ```
 
 Pierwsze konto, które się zarejestruje, zostaje administratorem.
 
-## Docelowe wdrożenie
+Schemat SQL: `api/schema.sql`.
+Importer startuje sam, jeśli baza jest pusta (`data/seed-*.json`).
 
-Tak jak Sieweczka:
+Google Sheet zostaw jako archiwum — SQL jest jedynym źródłem.
 
-1. frontend na GitHub Pages (`https://jankowiakl.github.io/stork_edit`)
-2. backend Node + PostgreSQL na QNAP
-3. Google Sheet zostaje archiwum — SQL jest jedynym źródłem
+## Menu na stronie
 
-Szczegóły: [`deploy/README.md`](deploy/README.md).
+Przycisk **Menu** (lewy górny róg): Podgląd, Tabela, Postęp, Eksport, Użytkownicy, Logowanie.
+Ustawienia podglądu (prędkość, mapa, GPS, muzyka, suwak) są pod **⚙** na zdjęciu.

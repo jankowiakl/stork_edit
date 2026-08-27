@@ -42,7 +42,7 @@ function gpsBetween(gps: GpsPoint[], a: PhotoSummary | undefined, b: PhotoSummar
     .map((p) => [p.lat, p.lon] as [number, number]);
 }
 
-function Home() {
+export function Home() {
   const { user, isPending } = useCurrentUserState();
   const [profile, setProfile] = useState<Profile | null>(null);
   const [view, setView] = useState<AppView>("preview");
@@ -435,7 +435,7 @@ function Home() {
   const openEditorFor = useCallback(
     async (photo: PhotoSummary) => {
       if (!user) {
-        window.location.href = "/login";
+        window.location.href = `${import.meta.env.BASE_URL}login`;
         return;
       }
       setPlaying(false);
@@ -539,7 +539,7 @@ function Home() {
 
   const goTable = (id: string, status: string) => {
     if (!user) {
-      window.location.href = "/login";
+      window.location.href = `${import.meta.env.BASE_URL}login`;
       return;
     }
     setTableBird(id);
@@ -549,7 +549,7 @@ function Home() {
 
   const continueUnstarted = async (id: string) => {
     if (!user) {
-      window.location.href = "/login";
+      window.location.href = `${import.meta.env.BASE_URL}login`;
       return;
     }
     setView("preview");
@@ -570,7 +570,7 @@ function Home() {
 
   const goView = (id: AppView) => {
     if (id !== "preview" && !user) {
-      window.location.href = "/login";
+      window.location.href = `${import.meta.env.BASE_URL}login`;
       return;
     }
     if (editing && id !== "preview" && !confirmLeave()) return;

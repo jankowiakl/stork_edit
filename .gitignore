@@ -14,5 +14,6 @@ public/__grok/
 AGENTS.md
 AGENTS.project.md
 startup.sh
+dist-pages/
 data/data_clear30m.txt
 .DS_Store

@@ -1,0 +1,28 @@
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: stork_edit
+      POSTGRES_PASSWORD: zmień-to
+    volumes:
+      - stork_pg:/var/lib/postgresql/data
+    restart: unless-stopped
+  api:
+    build: ./api
+    environment:
+      DATABASE_URL: postgres://postgres:zmień-to@db:5432/stork_edit
+      PHOTO_DIR: /data/photos
+      JWT_SECRET: zmień-to
+      CORS_ORIGIN: https://jankowiakl.github.io
+      DATA_DIR: /data/seed
+      PORT: "3000"
+    volumes:
+      - /share/stork_edit/photos:/data/photos
+      - ./data:/data/seed:ro
+    ports:
+      - "18444:3000"
+    depends_on:
+      - db
+    restart: unless-stopped
+volumes:
+  stork_pg:

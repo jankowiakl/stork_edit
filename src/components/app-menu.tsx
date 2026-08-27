@@ -83,7 +83,7 @@ export function AppMenu({
                 </button>
               </>
             ) : (
-              <a className="buttonLike" href="/login" onClick={onClose}>
+              <a className="buttonLike" href={`${import.meta.env.BASE_URL}login`} onClick={onClose}>
                 Zaloguj
               </a>
             )}
