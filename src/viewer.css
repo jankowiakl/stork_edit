@@ -1,0 +1,1053 @@
+
+    :root {
+      --text: #e8eefc;
+      --muted: #aab7da;
+      --accent: #77d1ff;
+      --danger: #ff6b6b;
+      --ok: #39d98a;
+      --border: rgba(255,255,255,0.10);
+      --shadow: 0 10px 30px rgba(0,0,0,.35);
+      --radius: 16px;
+      --mobile-map-height: 50dvh;
+      --mobile-photo-height: 50dvh;
+    }
+
+    body {
+      margin: 0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji";
+      background: linear-gradient(180deg, #070b14 0%, #0b1220 60%, #07101e 100%);
+      color: var(--text);
+    }
+
+    header {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    header h1 { font-size: 16px; font-weight: 700; margin: 0; letter-spacing: 0.2px; }
+    header .hint { font-size: 12px; color: var(--muted); margin: 0; }
+
+    .wrap {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 14px;
+      padding: 14px;
+      height: calc(100vh - 62px);
+      box-sizing: border-box;
+      min-height: 0;
+    }
+
+    .card {
+      background: radial-gradient(1200px 800px at 30% -20%, rgba(119,209,255,0.10), transparent 55%),
+                  linear-gradient(180deg, rgba(255,255,255,0.05), rgba(255,255,255,0.02));
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      min-height: 0;
+      position: relative;
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+    }
+
+    .mapStack { height: 100%; min-height: 0; }
+    #mapFollow { width: 100%; height: 100%; }
+
+    .overviewInset {
+      position: absolute;
+      right: 12px;
+      top: 12px;
+      width: min(38vw, 360px);
+      height: 220px;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid rgba(255,255,255,0.18);
+      box-shadow: 0 18px 40px rgba(0,0,0,0.45);
+      background: rgba(0,0,0,0.18);
+      z-index: 650;
+    }
+    #mapOverview { width: 100%; height: 100%; }
+
+    .badge {
+      position: absolute;
+      left: 12px;
+      top: 12px;
+      z-index: 1500;
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(0,0,0,0.35);
+      backdrop-filter: blur(8px);
+      font-size: 12px;
+      color: var(--text);
+      pointer-events: none;
+    }
+    .badge.overview { left: auto; right: 18px; top: 18px; }
+
+    .timeBadge{
+      position: absolute;
+      /* Safe-area aware so it stays visible on phones with notches / home indicator */
+      left: calc(12px + env(safe-area-inset-left));
+      bottom: calc(12px + env(safe-area-inset-bottom));
+      /* Above Leaflet controls (which often use z-index ~1000) */
+      z-index: 1200;
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(0,0,0,0.35);
+      backdrop-filter: blur(8px);
+      font-size: 12px;
+      color: var(--text);
+      pointer-events: none;
+      white-space: nowrap;
+    }
+
+
+    .side {
+      position: relative;
+      display: grid;
+      grid-template-rows: auto minmax(0, 1fr) auto;
+      gap: 14px;
+      min-height: 0;
+      overflow: hidden;
+      padding-right: 2px;
+    }
+
+    /* Keep every card in its intended row even when Settings is fully hidden. */
+    #settingsCard { grid-row: 1; }
+    .photoCard { grid-row: 2; }
+    .metaCard { grid-row: 3; }
+    .side.settingsHidden { grid-template-rows: minmax(0, 1fr) auto; }
+    .side.settingsHidden .photoCard { grid-row: 1; }
+    .side.settingsHidden .metaCard { grid-row: 2; }
+
+    .panel { padding: 14px; }
+
+    .panelHeader {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .panelHeader .title {
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+    }
+    .panelHeader .subtitle {
+      font-size: 12px;
+      color: var(--muted);
+      margin-left: 10px;
+      font-weight: 500;
+    }
+    .panelHeaderLeft { display: flex; align-items: baseline; flex-wrap: wrap; }
+
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+    label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+
+    select,
+    input[type="range"],
+    input[type="number"],
+    input[type="text"],
+    input[type="url"],
+    input[type="password"],
+    textarea {
+      width: 100%;
+      box-sizing: border-box;
+      background: rgba(0,0,0,0.18);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      color: var(--text);
+      padding: 10px 10px;
+      outline: none;
+    }
+    textarea { min-height: 82px; resize: vertical; font: inherit; }
+    input[type="file"] { width: 100%; color: var(--muted); }
+
+    button {
+      border: 1px solid var(--border);
+      background: linear-gradient(180deg, rgba(119,209,255,0.20), rgba(119,209,255,0.08));
+      color: var(--text);
+      padding: 10px 12px;
+      border-radius: 12px;
+      cursor: pointer;
+      font-weight: 650;
+      letter-spacing: 0.2px;
+    }
+    button.secondary { background: rgba(0,0,0,0.20); }
+    button.danger { background: linear-gradient(180deg, rgba(255,107,107,0.22), rgba(255,107,107,0.08)); }
+    button:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    button.tiny {
+      padding: 8px 10px;
+      border-radius: 10px;
+      font-weight: 650;
+      font-size: 12px;
+    }
+
+    .btnrow { display: flex; gap: 10px; margin-top: 12px; flex-wrap: wrap; }
+
+    .status {
+      margin-top: 10px;
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.45;
+      white-space: pre-wrap;
+    }
+
+    .settingsBody { display: block; }
+    .settingsCollapsed .settingsBody { display: none; }
+    .settingsCollapsed .panelHeader { margin-bottom: 0; }
+    .settingsCollapsed .status { margin-top: 8px; }
+
+    /* --- Settings overlay (so controls never get pushed under the photo) --- */
+    /* Note: Overlay removed to fix overlapping; now stacks vertically */
+    #settingsCard{
+      /* position: absolute; */ /* Removed */
+      /* left: 0; */ /* Removed */
+      /* right: 0; */ /* Removed */
+      /* top: 0; */ /* Removed */
+      /* z-index: 1200; */ /* Removed */
+      /* max-height: calc(100% - 160px); */ /* Removed */
+      padding: 14px;                 /* Match other panels */
+      font-size: 12px;
+    }
+
+    /* Scroll only the body, keep header visible */
+    #settingsCard .settingsBody{
+      max-height: 300px; /* Arbitrary max to prevent overgrowth; adjust as needed */
+      overflow: auto;
+      padding-right: 6px;
+    }
+
+    /* Smaller typography & tighter spacing in Settings only */
+    #settingsCard label{ font-size: 11px; margin-bottom: 4px; }
+    #settingsCard .panelHeader{ margin-bottom: 8px; }
+    #settingsCard .panelHeader .title{ font-size: 12px; }
+    #settingsCard .panelHeader .subtitle{ font-size: 11px; }
+    #settingsCard .row{ gap: 8px; margin-top: 8px; }
+    #settingsCard .btnrow{ gap: 8px; margin-top: 10px; }
+    #settingsCard select,
+    #settingsCard input[type="range"],
+    #settingsCard input[type="number"]{
+      padding: 8px 8px;
+      border-radius: 10px;
+      font-size: 12px;
+    }
+    #settingsCard button{
+      padding: 8px 10px;
+      border-radius: 10px;
+      font-size: 12px;
+    }
+    #settingsCard button.tiny{
+      padding: 6px 8px;
+      border-radius: 9px;
+      font-size: 11px;
+    }
+    #settingsCard .status{ font-size: 11px; }
+
+    /* When hidden, remove the whole settings card so the photo stays clear. */
+    #settingsCard.settingsCollapsed{
+      display: none !important;
+    }
+    #settingsCard.settingsCollapsed .status{
+      display: none;
+    }
+
+
+    .checkRow {
+      display: flex;
+      gap: 14px;
+      align-items: center;
+      flex-wrap: wrap;
+      margin-top: 10px;
+    }
+    .checkRow label {
+      margin: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--text);
+      font-weight: 650;
+    }
+    .checkRow input[type="checkbox"] { transform: translateY(1px); }
+
+    .photoCard {
+      height: 100%;
+      min-height: 260px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.05), rgba(0,0,0,0.15));
+    }
+    .photoStage { position: relative; height: 100%; width: 100%; overflow: hidden; }
+    .photoStage img {
+      position: absolute; inset: 0;
+      width: 100%; height: 100%;
+      object-fit: contain;
+      background: rgba(0,0,0,0.18);
+      transition: opacity 80ms linear;
+    }
+
+    .photoBirdPicker {
+      position: absolute;
+      left: 12px;
+      top: 12px;
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      max-width: calc(100% - 150px);
+      padding: 6px 8px;
+      border: 1px solid rgba(255,255,255,.16);
+      border-radius: 12px;
+      background: rgba(7,11,20,.30);
+      box-shadow: 0 8px 22px rgba(0,0,0,.18);
+      backdrop-filter: blur(7px);
+      -webkit-backdrop-filter: blur(7px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .16s ease, background .16s ease;
+    }
+    .photoStage.navControlsVisible .photoBirdPicker {
+      opacity: .72;
+      pointer-events: auto;
+    }
+    .photoBirdPicker:hover,
+    .photoBirdPicker:focus-within {
+      opacity: 1;
+      background: rgba(7,11,20,.68);
+    }
+    .photoBirdPicker label {
+      margin: 0;
+      color: rgba(255,255,255,.78);
+      font-size: 11px;
+      font-weight: 750;
+      white-space: nowrap;
+    }
+    #birdSelectOverlay {
+      width: auto;
+      min-width: 132px;
+      max-width: min(250px, 40vw);
+      padding: 6px 28px 6px 8px;
+      border-radius: 9px;
+      border: 1px solid rgba(255,255,255,.16);
+      background-color: rgba(7,11,20,.52);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    #birdSelectOverlay option { background: #0b1220; color: #fff; }
+    #birdSelectOverlay:disabled { opacity: .55; cursor: default; }
+    .photoBirdPicker .settingsGear {
+      width: 30px;
+      min-width: 30px;
+      height: 30px;
+      padding: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 9px;
+      border: 1px solid rgba(255,255,255,.16);
+      background: rgba(7,11,20,.48);
+      color: rgba(255,255,255,.88);
+      font-size: 17px;
+      line-height: 1;
+    }
+    .photoBirdPicker .settingsGear:hover,
+    .photoBirdPicker .settingsGear:focus-visible {
+      background: rgba(119,209,255,.26);
+      color: #fff;
+    }
+
+    .lineStyleValue {
+      color: var(--accent);
+      font-weight: 750;
+      float: right;
+    }
+
+    .metaGrid { 
+      display: grid; 
+      gap: 6px; 
+      font-size: 12px; 
+      color: var(--text); 
+      text-align: center;
+    }
+    .metaGrid b { font-size: 13px; }
+    .metaGrid .muted { color: var(--muted); }
+    #metaTime, #metaCoords {
+      font-size: 24px;
+    }
+
+    .pill {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 6px 10px; border-radius: 999px;
+      border: 1px solid var(--border); background: rgba(0,0,0,0.18);
+      margin-right: 8px;
+    }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); display: inline-block; }
+    .dot.ok { background: var(--ok); }
+    .dot.bad { background: var(--danger); }
+
+    .leaflet-control-attribution, .leaflet-control-scale {
+      background: rgba(0,0,0,0.35) !important;
+      color: rgba(255,255,255,0.75) !important;
+      border-radius: 10px !important;
+      padding: 2px 6px !important;
+      border: 1px solid rgba(255,255,255,0.15) !important;
+      backdrop-filter: blur(6px);
+    }
+    .leaflet-container { background: #0a0f1c; }
+
+    .leaflet-tooltip.gpsInfoTooltip,
+    .leaflet-tooltip.stopoverInfoTooltip {
+      min-width: 170px;
+      max-width: 280px;
+      white-space: normal;
+      padding: 0;
+      overflow: hidden;
+      border-radius: 12px;
+      background: rgba(7, 11, 20, 0.96);
+      color: var(--text);
+      border: 1px solid rgba(255,255,255,0.22);
+      box-shadow: 0 8px 22px rgba(0,0,0,.38);
+      line-height: 1.3;
+      font-size: 12px;
+    }
+    .leaflet-tooltip.gpsInfoTooltip:before,
+    .leaflet-tooltip.stopoverInfoTooltip:before {
+      border-top-color: rgba(7, 11, 20, 0.94);
+    }
+    .mapTip { padding: 10px 12px; }
+    .mapTipTitle {
+      margin-bottom: 5px;
+      color: var(--accent);
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+    .mapTipTime {
+      color: #fff;
+      font-size: 13px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .mapTipRow {
+      display: grid;
+      grid-template-columns: 70px 1fr;
+      gap: 8px;
+      align-items: baseline;
+      margin-top: 5px;
+    }
+    .mapTipLabel { color: var(--muted); }
+    .mapTipValue { color: #fff; font-weight: 650; white-space: nowrap; }
+    .mapTipDuration {
+      margin-top: 8px;
+      padding-top: 7px;
+      border-top: 1px solid rgba(255,255,255,.12);
+      color: #ffd166;
+      font-weight: 750;
+    }
+
+    .photoTools{
+      position:absolute;
+      right:12px;
+      top:12px;
+      z-index:20;
+      display:flex;
+      gap:8px;
+      opacity:0;
+      pointer-events:none;
+      transition: opacity .16s ease;
+    }
+    .photoStage.navControlsVisible .photoTools {
+      opacity:.72;
+      pointer-events:auto;
+    }
+    .photoTools:hover,
+    .photoTools:focus-within {
+      opacity:1;
+    }
+
+    .photoNav {
+      position: absolute;
+      top: 50%;
+      z-index: 24;
+      transform: translateY(-50%);
+      min-width: 46px;
+      height: 46px;
+      padding: 0 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,.20);
+      background: rgba(7,11,20,.26);
+      color: rgba(255,255,255,.90);
+      box-shadow: 0 8px 22px rgba(0,0,0,.22);
+      backdrop-filter: blur(7px);
+      -webkit-backdrop-filter: blur(7px);
+      font-size: 13px;
+      font-weight: 750;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .16s ease, background .16s ease, transform .16s ease;
+    }
+    .photoNav.prev { left: 12px; }
+    .photoNav.next { right: 12px; }
+    .photoStage.navControlsVisible .photoNav {
+      opacity: .72;
+      pointer-events: auto;
+    }
+    .photoNav:hover:not(:disabled) {
+      opacity: 1;
+      background: rgba(7,11,20,.62);
+      transform: translateY(-50%) scale(1.04);
+    }
+    .photoNav:disabled { opacity: 0 !important; }
+    .photoStage.navControlsVisible .photoNav:disabled { opacity: .10 !important; }
+
+    .subSettings {
+      margin-top: 12px;
+      border: 1px solid rgba(255,255,255,.10);
+      border-radius: 12px;
+      background: rgba(0,0,0,.12);
+      overflow: hidden;
+    }
+    .subSettings summary {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 10px;
+      cursor: pointer;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 700;
+      list-style: none;
+      user-select: none;
+    }
+    .subSettings summary::-webkit-details-marker { display: none; }
+    .subSettings summary::after {
+      content: "Show";
+      color: var(--accent);
+      font-size: 10px;
+      font-weight: 700;
+    }
+    .subSettings[open] summary::after { content: "Hide"; }
+    .subSettingsBody {
+      padding: 0 10px 10px;
+      border-top: 1px solid rgba(255,255,255,.08);
+    }
+
+    .miniNote {
+      margin-top: 8px;
+      font-size: 11px;
+      color: var(--muted);
+      line-height: 1.35;
+    }
+
+    /* --- Photo annotation editor --- */
+    body.editorOpen { overflow: hidden; }
+    .editorMode {
+      position: fixed;
+      inset: 0;
+      z-index: 6500;
+      display: none;
+      background: #070b14;
+    }
+    .editorMode.open { display: block; }
+    .editorWorkspace {
+      width: 100%;
+      height: 100%;
+      display: grid;
+      grid-template-columns: minmax(0, 1.4fr) minmax(390px, .9fr);
+      min-height: 0;
+    }
+    .editorVisual {
+      position: relative;
+      min-width: 0;
+      min-height: 0;
+      overflow: hidden;
+      background: #02040a;
+      border-right: 1px solid rgba(255,255,255,.12);
+    }
+    .editorVisual img {
+      width: 100%;
+      height: 100%;
+      display: block;
+      object-fit: contain;
+      background: #02040a;
+    }
+    .editorVisualTop {
+      position: absolute;
+      left: 12px;
+      right: 12px;
+      top: 12px;
+      z-index: 5;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      pointer-events: none;
+    }
+    .editorVisualTop > * { pointer-events: auto; }
+    .editorPhotoBadges { display: flex; flex-wrap: wrap; gap: 6px; max-width: calc(100% - 110px); }
+    .editorBadge {
+      padding: 6px 9px;
+      border: 1px solid rgba(255,255,255,.16);
+      border-radius: 999px;
+      background: rgba(7,11,20,.58);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      backdrop-filter: blur(8px);
+      max-width: min(62vw, 620px);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .editorVisualNav {
+      position: absolute;
+      left: 50%;
+      bottom: 18px;
+      z-index: 5;
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px;
+      border: 1px solid rgba(255,255,255,.14);
+      border-radius: 13px;
+      background: rgba(7,11,20,.62);
+      backdrop-filter: blur(8px);
+    }
+    .editorCounter { min-width: 74px; text-align: center; font-size: 12px; font-weight: 750; }
+    .editorPanel {
+      min-width: 0;
+      min-height: 0;
+      display: grid;
+      grid-template-rows: auto minmax(0, 1fr) auto;
+      background: linear-gradient(180deg, #111a2a 0%, #0b1321 100%);
+    }
+    .editorPanelHeader {
+      padding: 14px 16px 11px;
+      border-bottom: 1px solid rgba(255,255,255,.10);
+    }
+    .editorPanelHeader h2 { margin: 0 0 3px; font-size: 16px; }
+    .editorRecordLine { color: var(--muted); font-size: 11px; overflow-wrap: anywhere; }
+    .editorStatus {
+      margin-top: 9px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px solid rgba(255,255,255,.10);
+      background: rgba(0,0,0,.18);
+      color: var(--muted);
+      font-size: 11px;
+      line-height: 1.35;
+    }
+    .editorStatus.ok { color: #9af0c5; border-color: rgba(57,217,138,.35); }
+    .editorStatus.error { color: #ffb1b1; border-color: rgba(255,107,107,.42); }
+    .editorStatus.busy { color: #b9e7ff; border-color: rgba(119,209,255,.36); }
+    .editorForm {
+      overflow: auto;
+      padding: 12px 14px 24px;
+      min-height: 0;
+    }
+    .editorSection {
+      margin: 0 0 11px;
+      padding: 11px;
+      border: 1px solid rgba(255,255,255,.10);
+      border-radius: 13px;
+      background: rgba(0,0,0,.12);
+    }
+    .editorSection h3 {
+      margin: 0 0 9px;
+      color: #fff;
+      font-size: 12px;
+      letter-spacing: .2px;
+    }
+    details.editorSection { padding: 0; overflow: hidden; }
+    details.editorSection > summary {
+      padding: 11px;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 750;
+    }
+    details.editorSection > .editorFields { padding: 0 11px 11px; }
+    .editorFields { display: grid; grid-template-columns: 1fr 1fr; gap: 9px 10px; }
+    .editorField { min-width: 0; }
+    .editorField.full { grid-column: 1 / -1; }
+    .editorField[hidden] { display: none !important; }
+    .editorField label { margin-bottom: 5px; font-size: 11px; }
+    .editorField label .required { color: #ff9c9c; }
+    .editorMode select,
+    .editorMode input,
+    .editorMode textarea {
+      padding: 8px 9px;
+      border-radius: 10px;
+      font-size: 12px;
+    }
+    .editorInlineCheck {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 34px;
+      color: var(--text);
+      font-size: 12px;
+    }
+    .editorInlineCheck input { width: auto; }
+    .editorDerived {
+      padding: 8px 9px;
+      min-height: 35px;
+      box-sizing: border-box;
+      border: 1px solid rgba(255,255,255,.08);
+      border-radius: 10px;
+      background: rgba(0,0,0,.14);
+      color: var(--muted);
+      font-size: 12px;
+    }
+    .editorConnectionWarning {
+      display: none;
+      margin-bottom: 11px;
+      padding: 10px;
+      border: 1px solid rgba(255,193,7,.35);
+      border-radius: 11px;
+      background: rgba(255,193,7,.08);
+      color: #ffe59a;
+      font-size: 11px;
+      line-height: 1.4;
+    }
+    .editorConnectionWarning.show { display: block; }
+    .editorFooter {
+      padding: 11px 14px;
+      border-top: 1px solid rgba(255,255,255,.10);
+      background: rgba(7,11,20,.92);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .editorFooter button { flex: 1 1 auto; }
+    .editorFooter .primarySave { background: linear-gradient(180deg, rgba(57,217,138,.28), rgba(57,217,138,.11)); }
+    .editorFooter .saveNext { background: linear-gradient(180deg, rgba(119,209,255,.28), rgba(119,209,255,.10)); }
+    .editorInvalid {
+      border-color: rgba(255,107,107,.8) !important;
+      box-shadow: 0 0 0 2px rgba(255,107,107,.13);
+    }
+
+    .photoModal{
+      position:fixed;
+      inset:0;
+      z-index:5000;
+      display:none;
+      background:rgba(0,0,0,0.72);
+      backdrop-filter: blur(8px);
+    }
+    .photoModal.open{ display:block; }
+    .photoModal .inner{
+      position:absolute;
+      inset:18px;
+      border-radius:18px;
+      border:1px solid rgba(255,255,255,0.18);
+      overflow:hidden;
+      box-shadow: 0 30px 70px rgba(0,0,0,0.55);
+      background: rgba(0,0,0,0.35);
+    }
+    .photoModal .stage{
+      position:absolute;
+      inset:0;
+    }
+    .photoModal img{
+      position:absolute;
+      inset:0;
+      width:100%;
+      height:100%;
+      object-fit:contain;
+      background: rgba(0,0,0,0.30);
+      transition: opacity 80ms linear;
+    }
+    .photoModal .topbar{
+      position:absolute;
+      left:12px;
+      right:12px;
+      top:12px;
+      z-index:10;
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:10px;
+      pointer-events:none;
+    }
+    .photoModal .topbar .left,
+    .photoModal .topbar .right{
+      pointer-events:auto;
+      display:flex;
+      gap:8px;
+      align-items:center;
+    }
+    .chip{
+      padding:6px 10px;
+      border-radius:999px;
+      border:1px solid rgba(255,255,255,0.16);
+      background: rgba(0,0,0,0.35);
+      color: var(--text);
+      font-size:12px;
+      white-space:nowrap;
+    }
+
+    #sliderOverlay {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      padding: 12px;
+      background: rgba(0,0,0,0.28);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease-in-out;
+      z-index: 10;
+    }
+
+    .photoStage:hover #sliderOverlay {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    #sliderOverlay input[type="range"] {
+      background: transparent;
+      border: none;
+      padding: 0;
+    }
+
+
+    /* Slider row: play/pause button next to the time slider */
+    #sliderOverlay .sliderRow{
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    #sliderOverlay .sliderRow input[type="range"]{
+      flex: 1;
+      min-width: 0;
+    }
+/* --- Responsive: single-column mobile layout (map on top, photo + meta below) --- */
+@media (max-width: 980px) {
+  header { padding: 12px 14px; }
+  header h1 { font-size: 15px; }
+
+  .wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 12px;
+    height: auto;
+    min-height: calc(100dvh - 62px);
+    overflow: auto;
+  }
+
+  /* Map takes the top portion */
+  .mapStack { height: 26dvh; min-height: 160px; }
+
+  /* Smaller inset overview on mobile (doesn't cover the follow map) */
+  .overviewInset {
+    right: 10px;
+    bottom: 10px;
+    top: auto;
+    width: min(36vw, 180px);
+    height: 95px;
+  }
+  .overviewInset .badge.overview{
+    right: 8px;
+    top: 8px;
+    padding: 3px 6px;
+    font-size: 9px;
+  }
+
+  /* Side becomes a vertical stack; reorder: photo -> meta -> settings */
+  .side {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding-right: 0;
+  }
+  .photoCard { order: 1; height: 50dvh; min-height: 45dvh; }
+  .photoBirdPicker {
+    max-width: calc(100% - 24px);
+    padding: 5px 7px;
+  }
+  #birdSelectOverlay {
+    min-width: 112px;
+    max-width: 58vw;
+  }
+.metaCard  { order: 2; }
+  #settingsCard { order: 3; }
+
+  /* Make big numbers slightly smaller so they don't dominate */
+  #metaTime, #metaCoords { font-size: 18px; }
+}
+
+/* Touch devices: reveal photo controls on activity, then fade them after 3s */
+@media (hover: none) {
+  #sliderOverlay,
+  .photoStage:hover #sliderOverlay {
+    opacity: 0;
+    pointer-events: none;
+  }
+  .photoNav { opacity: 0; pointer-events: none; }
+  .photoNav:disabled { opacity: 0 !important; }
+  .photoBirdPicker,
+  .photoBirdPicker:hover,
+  .photoBirdPicker:focus-within,
+  .photoTools,
+  .photoTools:hover,
+  .photoTools:focus-within {
+    opacity: 0;
+    pointer-events: none;
+  }
+  .photoStage.touchControlsVisible #sliderOverlay {
+    opacity: 1;
+    pointer-events: auto;
+  }
+  .photoStage.touchControlsVisible .photoNav {
+    opacity: .62;
+    pointer-events: auto;
+  }
+  .photoStage.touchControlsVisible .photoBirdPicker {
+    opacity: .88;
+    pointer-events: auto;
+  }
+  .photoStage.touchControlsVisible .photoTools {
+    opacity: .82;
+    pointer-events: auto;
+  }
+  .photoStage.touchControlsVisible .photoNav:disabled { opacity: .10 !important; }
+}
+
+
+/* --- Mobile full-screen mode: map + photo fullscreen, with a slide-up details panel --- */
+#mobilePanelBtn{
+  position: fixed;
+  right: 12px;
+  top: calc(12px + env(safe-area-inset-top));
+  z-index: 9100;
+  display: none;
+}
+#mobilePanel{
+  position: fixed;
+  inset: 0;
+  z-index: 9050;
+  display: none;
+  align-items: flex-start;
+  justify-content: center;
+  padding: calc(14px + env(safe-area-inset-top)) 10px 16px;
+  box-sizing: border-box;
+  background: rgba(0,0,0,0);
+  transition: background 0.25s ease;
+  pointer-events: none; /* important: don't block map when panel is closed */
+}
+#mobilePanel .panelShell{
+  width: min(720px, 100%);
+  max-height: 78dvh;
+  background: rgba(0,0,0,0.55);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(255,255,255,0.16);
+  border-radius: 18px;
+  overflow: hidden;
+  box-shadow: 0 30px 70px rgba(0,0,0,0.55);
+  transform: translateY(-110%);
+  transition: transform 0.25s ease;
+  display: flex;
+  flex-direction: column;
+}
+#mobilePanel .panelTopbar{
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  border-bottom: 1px solid rgba(255,255,255,0.10);
+}
+#mobilePanel .panelTopbar .title{
+  font-size: 12px;
+  font-weight: 750;
+  letter-spacing: 0.2px;
+}
+#mobilePanel .panelBody{
+  overflow: auto;
+  padding: 10px;
+  display: grid;
+  gap: 10px;
+}
+
+/* Only on mobile: lock page to map+photo (full screen) */
+@media (max-width: 980px) {
+  body.mobileLock { overflow: hidden; }
+  body.mobileLock header { display: none; }
+  body.mobileLock .wrap{
+    padding: 0;
+    gap: 0;
+    height: 100dvh;
+    min-height: 100dvh;
+    overflow: hidden;
+  }
+  body.mobileLock .card { border-radius: 0; }
+  body.mobileLock .mapStack { height: var(--mobile-map-height); min-height: 0; }
+  body.mobileLock .photoCard { height: var(--mobile-photo-height); min-height: 0; }
+
+  /* Hide meta/settings in the main layout (they will live inside the panel) */
+  body.mobileLock .metaCard,
+  body.mobileLock #settingsCard { display: none; }
+
+  /* Mobile: hide the map credits/attribution bar entirely */
+  body.mobileLock .leaflet-control-attribution,
+  body.mobileLock .leaflet-control-scale { display: none !important; }
+
+  /* Floating button + slide-up panel */
+  body.mobileLock #mobilePanelBtn { display: inline-flex; }
+  body.mobileLock #mobilePanel { display: flex; }
+
+  body.mobileLock.mobilePanelOpen #mobilePanel{ background: rgba(0,0,0,0.45); pointer-events: auto; }
+  body.mobileLock.mobilePanelOpen #mobilePanel .panelShell{ transform: translateY(0); }
+
+  /* When the panel is open, show the moved cards inside it */
+  body.mobileLock.mobilePanelOpen #mobilePanel .metaCard,
+  body.mobileLock.mobilePanelOpen #mobilePanel #settingsCard { display: block; }
+
+  /* Mobile: make map credits (Leaflet attribution) smaller so it doesn't cover content */
+  .leaflet-control-attribution{
+    font-size: 10px !important;
+    line-height: 1.2 !important;
+    padding: 1px 4px !important;
+    border-radius: 8px !important;
+    max-width: 70vw;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
+@media (max-width: 980px) {
+  .editorWorkspace {
+    grid-template-columns: 1fr;
+    grid-template-rows: 38dvh minmax(0, 62dvh);
+  }
+  .editorVisual { border-right: 0; border-bottom: 1px solid rgba(255,255,255,.12); }
+  .editorPhotoBadges { max-width: calc(100% - 90px); }
+  .editorBadge { max-width: 70vw; }
+  .editorVisualNav { bottom: 9px; }
+  .editorPanelHeader { padding: 10px 12px 8px; }
+  .editorStatus { margin-top: 6px; padding: 6px 8px; }
+  .editorForm { padding: 9px 10px 18px; }
+  .editorFooter { padding: 8px 10px calc(8px + env(safe-area-inset-bottom)); }
+}
+
+@media (max-width: 560px) {
+  .editorFields { grid-template-columns: 1fr; }
+  .editorField.full { grid-column: auto; }
+  .editorVisualTop { left: 8px; right: 8px; top: 8px; }
+  .editorVisualTop #closeEditorMode { padding: 7px 8px; }
+}
+
+
+  
